@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+    <head>
+        <meta charset="UTF-8">
+        <title>R2-D2 資料核心 | Final Project</title>
+        <link
+            href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&display=swap"
+            rel="stylesheet">
+
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+        <style>
+        /* --- CSS Reset & 基礎設定 --- */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #02060C; /* 深太空藍黑 */
+            color: #4D94FF; /* 全息藍 */
+            font-family: 'Share Tech Mono', monospace; /* 等寬字體 */
+            line-height: 1.8;
+            overflow-x: hidden; /* 防止橫向卷軸 */
+        }
+
+        /* --- 導覽列 (Fixed Navigation) --- */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background-color: rgba(2, 6, 12, 0.95);
+            border-bottom: 2px solid #4D94FF;
+            box-shadow: 0 0 15px rgba(77, 148, 255, 0.4);
+            z-index: 999;
+            text-align: center;
+        }
+
+        nav ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            line-height: 60px;
+        }
+
+        nav li {
+            display: inline-block;
+            margin: 0 20px;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #4D94FF;
+            font-size: 18px;
+            font-weight: bold;
+            transition: 0.3s;
+            font-family: 'Orbitron', sans-serif;
+            padding: 5px 10px;
+        }
+
+        nav a:hover {
+            color: #fff;
+            text-shadow: 0 0 10px #4D94FF;
+            border-bottom: 1px solid #fff;
+        }
+
+        /* --- 通用容器 (Container) --- */
+        .container {
+            width: 1100px; /* 固定寬度，不考慮RWD */
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- 區塊通用設定 --- */
+        section {
+            padding-top: 100px;
+            padding-bottom: 80px;
+            border-bottom: 1px dashed #334466; /* 預設每個區塊都有虛線 */
+            min-height: 600px;
+        }
+
+        /* 修改處：最後一個區塊 (History) 不要底部的虛線 */
+        #history {
+            border-bottom: none;
+        }
+
+        h1, h2, h3 {
+            font-family: 'Orbitron', sans-serif;
+            text-transform: uppercase;
+            color: #fff;
+            text-shadow: 0 0 5px #4D94FF;
+        }
+
+        h2 {
+            font-size: 32px;
+            border-left: 6px solid #4D94FF;
+            padding-left: 20px;
+            margin-bottom: 50px;
+            letter-spacing: 2px;
+        }
+
+        /* --- 1. 首頁 (Hero) --- */
+        #hero {
+            text-align: center;
+            background: radial-gradient(circle, rgba(20,40,80,0.4) 0%, rgba(2,6,12,1) 80%);
+            display: flex;
+            align-items: center;
+            min-height: 900px;
+        }
+
+        .hero-content {
+            width: 100%;
+        }
+
+        /* 首頁大圖設定 */
+        .r2-img {
+            width: 90%;
+            max-width: 950px;
+            height: auto;
+            animation: float 6s ease-in-out infinite;
+            filter: drop-shadow(0 0 30px rgba(77, 148, 255, 0.6));
+            margin-bottom: 40px;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .hero-intro {
+            max-width: 800px;
+            margin: 20px auto;
+            font-size: 20px;
+            color: #88aaff;
+        }
+
+        .typewriter-text {
+            font-size: 24px;
+            color: #00FFFF;
+            min-height: 30px;
+            font-weight: bold;
+            margin-top: 30px;
+        }
+
+        /* --- 2. 基本資料 (Profile) --- */
+        .profile-row {
+            display: flex;
+            gap: 50px;
+            align-items: center;
+            margin-bottom: 60px;
+            border-bottom: 1px dashed rgba(77, 148, 255, 0.2);
+            padding-bottom: 40px;
+        }
+
+        .profile-row:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .profile-left-img {
+            flex: 0 0 380px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .profile-left-img img {
+            max-width: 100%;
+            display: block;
+            box-shadow: 0 0 25px rgba(77, 148, 255, 0.3);
+            border-radius: 8px;
+        }
+
+        .profile-right-content {
+            flex: 1;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed rgba(77, 148, 255, 0.4);
+            padding: 15px 0;
+            font-size: 19px;
+        }
+
+        .stat-label { color: #88aaff; font-weight: bold; }
+        .stat-value { color: #fff; text-align: right; }
+
+        .personality-box {
+            background: rgba(77, 148, 255, 0.1);
+            padding: 30px;
+            border-left: 5px solid #00FFFF;
+        }
+
+        .personality-box h3 {
+            color: #00FFFF;
+            margin-top: 0;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+
+        .personality-box p {
+            margin-bottom: 0;
+            color: #dbeeff;
+            text-align: justify;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        /* --- 3. 戰術裝備 (Modules) --- */
+        .grid-wrapper {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(2, auto);
+            gap: 25px;
+        }
+
+        .card {
+            border: 1px solid #4D94FF;
+            background-color: rgba(0, 0, 0, 0.6);
+            padding: 25px;
+            transition: 0.3s;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            background-color: rgba(77, 148, 255, 0.15);
+            transform: translateY(-10px);
+            box-shadow: 0 0 20px rgba(77, 148, 255, 0.3);
+            cursor: default;
+        }
+
+        .card h3 {
+            color: #00FFFF;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(77, 148, 255, 0.3);
+            padding-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 15px;
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .card::after {
+            content: '';
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 0; height: 0;
+            border-style: solid;
+            border-width: 0 0 20px 20px;
+            border-color: transparent transparent #4D94FF transparent;
+        }
+
+        /* --- 4. 任務日誌 (History) --- */
+        .history-list {
+            margin-bottom: 50px;
+        }
+
+        .history-item {
+            display: flex;
+            margin-bottom: 40px;
+            align-items: flex-start;
+        }
+
+        .year-badge {
+            background: #4D94FF;
+            color: #000;
+            padding: 5px 15px;
+            font-weight: bold;
+            border-radius: 4px;
+            margin-right: 25px;
+            min-width: 130px;
+            text-align: center;
+            font-size: 16px;
+        }
+
+        .history-content h3 { margin: 0 0 10px 0; color: #fff; }
+        .history-content p { margin: 0; color: #b0cfff; font-size: 17px; }
+
+        .secret-container {
+            border: 2px solid #FF3333;
+            background: rgba(50, 0, 0, 0.2);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            margin-top: 60px;
+        }
+
+        .secret-btn {
+            background: #FF3333;
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 20px;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 2px;
+        }
+
+        .secret-btn:hover {
+            background: #cc0000;
+            box-shadow: 0 0 15px #FF3333;
+        }
+
+        #secret-data {
+            display: none;
+            margin-top: 30px;
+            text-align: left;
+            border-top: 1px solid #FF3333;
+            padding-top: 20px;
+        }
+
+        #secret-data h3 { color: #FF3333; }
+        #secret-data p { color: #ffcccc; font-size: 18px; }
+
+        /* Footer 樣式已移除 */
+    </style>
+    </head>
+    <body>
+
+        <nav>
+            <div class="container">
+                <ul>
+                    <li><a href="#hero">首頁 STATUS</a></li>
+                    <li><a href="#profile">基本資料 PROFILE</a></li>
+                    <li><a href="#functions">核心裝備 MODULES</a></li>
+                    <li><a href="#history">任務日誌 LOGS</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <section id="hero">
+            <div class="container hero-content">
+                <img src="images/hero-r2.png" alt="R2-D2" class="r2-img">
+                <h1>UNIT R2-D2 (Artoo)</h1>
+                <div class="hero-intro">
+                    <p>這是一個關於 1.08 公尺高的小巨人的故事。<br>
+                        他不會說人話，也沒有光劍，但他憑藉著勇氣、忠誠和一隻萬能的機械手臂，<br>
+                        拯救了銀河系無數次。</p>
+                </div>
+                <div class="typewriter-text" id="typing-box"></div>
+            </div>
+        </section>
+
+        <section id="profile">
+            <div class="container">
+                <h2>>> 基本檔案 (PROFILE)</h2>
+                <div class="profile-row">
+                    <div class="profile-left-img">
+                        <img src="images/profile-schematics.png" alt="R2結構圖">
+                        <p
+                            style="margin-top:10px; font-size:14px; color:#666;">///
+                            INTERNAL SCHEMATICS ///</p>
+                    </div>
+                    <div class="profile-right-content">
+                        <div class="stat-row">
+                            <span class="stat-label">全名 (Designation):</span>
+                            <span class="stat-value">R2-D2 (Artoo)</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">型號 (Model):</span>
+                            <span class="stat-value">R2系列 宇航技工機器人</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">製造商 (Manufacturer):</span>
+                            <span class="stat-value">工業自動化 (Industrial
+                                Automaton)</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">高度 (Height):</span>
+                            <span class="stat-value">1.08 公尺</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">語言 (Language):</span>
+                            <span class="stat-value">機器二進位語言 (嗶嗶波波)</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-label">最佳搭檔 (Partner):</span>
+                            <span class="stat-value">C-3PO</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-row">
+                    <div class="profile-left-img">
+                        <img src="images/r2-side-view.png" alt="R2側面實體照">
+                        <p
+                            style="margin-top:10px; font-size:14px; color:#666;">///
+                            LIVE ACTION CAPTURE ///</p>
+                    </div>
+                    <div class="profile-right-content">
+                        <div class="personality-box">
+                            <h3>>> 個性分析 (Personality Matrix)</h3>
+                            <p>
+                                R2-D2
+                                並不是一台普通的機器人。他展現了極高的自我意識，個性<strong>忠誠、勇敢</strong>，甚至有點<strong>調皮與毒舌</strong>。
+                                <br><br>
+                                相比於總是驚慌失措的 C-3PO，R2
+                                總是衝在第一線。無論是獨自闖入死星，還是在槍林彈雨中修復飛船，他從未退縮。路克·天行者曾說過：「R2
+                                就像是一個不會說話，但心靈相通的老朋友。」
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="functions">
+            <div class="container">
+                <h2>>> 核心裝備 (MODULES) - 8項戰術技能</h2>
+                <p style="margin-bottom: 40px; color: #88aaff;">
+                    R2-D2 的圓柱形機身就像是一個萬能工具箱，內藏了應對各種危機的設備：
+                </p>
+                <div class="grid-wrapper">
+                    <div class="card">
+                        <h3>萬能介面手臂<br>(Scomp Link)</h3>
+                        <p>R2 最強大的武器。可以插入任何標準終端機，進行駭客入侵、竊取帝國機密資料，或是關閉垃圾壓縮機。</p>
+                    </div>
+                    <div class="card">
+                        <h3>電擊槍<br>(Arc Welder)</h3>
+                        <p>原本是用於精密焊接修復，但 R2 經常拿來電暈敵人，或者燒毀敵方設備的電子迴路。</p>
+                    </div>
+                    <div class="card">
+                        <h3>火箭推進器<br>(Rocket Boosters)</h3>
+                        <p>藏在腿部的噴射引擎，讓 R2 能在無重力空間飛行，或噴射火焰攻擊超級戰鬥機器人。</p>
+                    </div>
+                    <div class="card">
+                        <h3>全息投影機<br>(Holoprojector)</h3>
+                        <p>通訊核心。曾播放莉亞公主著名的求救訊息：「救救我，歐比王，你是我唯一的希望。」</p>
+                    </div>
+                    <div class="card">
+                        <h3>感測潛望鏡<br>(Periscope)</h3>
+                        <p>當 R2 躲在 X 翼戰機後方或是潛入水中時，用來偵查周遭環境的升降式鏡頭。</p>
+                    </div>
+                    <div class="card">
+                        <h3>圓盤鋸<br>(Buzz Saw)</h3>
+                        <p>高轉速切割工具。無論是切開恩多星的網子還是切斷電線，都能輕鬆搞定障礙物。</p>
+                    </div>
+                    <div class="card">
+                        <h3>CO2 滅火器<br>(Extinguisher)</h3>
+                        <p>除了用來撲滅飛船火災，R2 更常用它來製造「煙霧幕」干擾敵人視線，掩護絕地武士撤退。</p>
+                    </div>
+                    <div class="card">
+                        <h3>油料噴射嘴<br>(Oil Injector)</h3>
+                        <p>戰鬥用髒招。向地面噴射大量滑油，曾讓超級戰鬥機器人滑倒並起火燃燒。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="history">
+            <div class="container">
+                <h2>>> 任務日誌 (MISSION LOGS)</h2>
+                <p style="margin-bottom: 40px;">R2-D2 參與了銀河系歷史上幾乎每一場關鍵戰役：</p>
+
+                <div class="history-list">
+                    <div class="history-item">
+                        <div class="year-badge">32 BBY<br>納布星戰役</div>
+                        <div class="history-content">
+                            <h3>拯救女王的星艦</h3>
+                            <p>在皇家星艦試圖突破貿易聯邦封鎖時，其他機器人都被炸毀，唯獨 R2
+                                成功修復了護盾產生器，讓佩咪·艾米達拉女王成功逃脫。這是傳奇的開始。</p>
+                        </div>
+                    </div>
+
+                    <div class="history-item">
+                        <div class="year-badge">22 BBY<br>複製人戰爭</div>
+                        <div class="history-content">
+                            <h3>安納金的副駕駛</h3>
+                            <p>在長達三年的戰爭中，R2
+                                一直擔任安納金·天行者的專屬宇航機器人，兩人建立了深厚的戰友情誼。</p>
+                        </div>
+                    </div>
+
+                    <div class="history-item">
+                        <div class="year-badge">0 BBY<br>雅汶戰役</div>
+                        <div class="history-content">
+                            <h3>攜帶死星設計圖</h3>
+                            <p>R2
+                                成功將莉亞公主託付的死星設計圖交給反抗軍，並在最後關頭擔任路克·天行者的導航官，協助炸毀第一顆死星。</p>
+                        </div>
+                    </div>
+
+                    <div class="history-item">
+                        <div class="year-badge">3 ABY<br>霍斯戰役</div>
+                        <div class="history-content">
+                            <h3>修復千年鷹號</h3>
+                            <p>當韓索羅怎麼修都修不好超光速引擎時，R2
+                                接入系統轉了一下就修好了，成功讓大家逃離帝國艦隊的追捕。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="secret-container">
+                    <h3>⚠ 機密資料庫 (TOP SECRET)</h3>
+                    <p>偵測到加密的記憶體分區... 需要授權存取</p>
+
+                    <button class="secret-btn" id="reveal-btn">解鎖機密檔案 [CLICK
+                        HERE]</button>
+
+                    <div id="secret-data">
+                        <h3>>> 記憶體異常報告 (Memory Integrity)</h3>
+                        <p>
+                            在漫長的星際戰爭歷史中，幾乎所有的機器人（包括 C-3PO）都會被定期**「清除記憶 (Memory
+                            Wipe)」**以防洩密。
+                            <br><br>
+                            <strong>但 R2-D2 從來沒有被清除過記憶。</strong>
+                            <br><br>
+                            這意味著，他是全銀河系唯一完整見證了天行者家族三代興衰（從安納金、路克到芮）的角色。他知道所有的愛恨情仇，所有的秘密（包括路克與莉亞的身世），但他選擇保持沉默，默默守護著這一家人。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <script>
+        $(document).ready(function() {
+            
+            // 1. 打字機效果
+            var text = ">> 系統連線中... 正在存取 R2-D2 資料核心... 存取成功。";
+            var index = 0;
+            var speed = 80;
+
+            function typeWriter() {
+                if (index < text.length) {
+                    document.getElementById("typing-box").innerHTML += text.charAt(index);
+                    index++;
+                    setTimeout(typeWriter, speed);
+                }
+            }
+            typeWriter();
+
+            // 2. 機密檔案切換 (SlideToggle)
+            $("#reveal-btn").click(function() {
+                $("#secret-data").slideToggle(800);
+                
+                var btn = $(this);
+                if (btn.text().includes("解鎖")) {
+                    btn.text("關閉機密檔案 [CLOSE]");
+                    btn.css("background-color", "#555");
+                } else {
+                    btn.text("解鎖機密檔案 [CLICK HERE]");
+                    btn.css("background-color", "#FF3333");
+                }
+            });
+
+            // 3. 導覽列平滑捲動 (Smooth Scroll)
+            $("nav a").click(function(e) {
+                e.preventDefault();
+                var target = $(this).attr("href");
+                var position = $(target).offset().top;
+                
+                $("html, body").animate({
+                    scrollTop: position
+                }, 800);
+            });
+        });
+    </script>
+
+    </body>
+</html>
